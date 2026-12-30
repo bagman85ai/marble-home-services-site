@@ -15,3 +15,5 @@ Push to `main` = deploy.
 - [ ] Attach apex + www as custom domains on the Worker
 - [ ] Decide email: Cloudflare Email Routing (free forwarding) vs Google Workspace/Zoho (real mailbox)
 - [ ] Google Business Profile + sitemap/robots once the domain is live
+
+Live at https://marblehomeservices.com (Cloudflare Workers, auto-deploy on push to main).
