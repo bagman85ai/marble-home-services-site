@@ -54,6 +54,20 @@ footer .fine{font-size:.9rem;opacity:.75}
 @media(max-width:640px){.mobilebar{display:flex;position:fixed;left:12px;right:12px;bottom:12px;z-index:20;gap:10px}
 .mobilebar a{flex:1;text-align:center;padding:16px;border-radius:999px;font-weight:800;text-decoration:none;box-shadow:0 12px 28px rgba(0,0,0,.3)}
 .mobilebar .t{background:var(--gold);color:#fff} .mobilebar .c{background:var(--navy);color:var(--cream)}}
+.slideshow{position:relative;border-radius:20px;overflow:hidden;background:var(--navy-deep);aspect-ratio:16/10;box-shadow:0 16px 36px rgba(18,48,79,.18)}
+.slideshow img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1s}
+.slideshow img.on{opacity:1}
+.slideshow .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 14px;color:#fff;font-weight:700;background:linear-gradient(transparent,rgba(11,33,56,.75));z-index:2}
+.dots{position:absolute;right:16px;bottom:16px;z-index:3;display:flex;gap:7px}
+.dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.45);cursor:pointer}
+.dots i.on{background:var(--gold)}
+.ba{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:16/10;margin-top:18px;box-shadow:0 16px 36px rgba(18,48,79,.18);touch-action:none}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ba .after{clip-path:inset(0 0 0 50%)}
+.ba .handle{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fff;z-index:3;box-shadow:0 0 10px rgba(0,0,0,.4)}
+.ba .tag{position:absolute;top:14px;z-index:3;background:rgba(11,33,56,.8);color:#fff;font-weight:800;font-size:.78rem;letter-spacing:.14em;padding:5px 12px;border-radius:999px}
+.ba .tag.b{left:14px}.ba .tag.a{right:14px}
+.ba .cap{position:absolute;left:0;right:0;bottom:0;padding:26px 20px 14px;color:#fff;font-weight:700;background:linear-gradient(transparent,rgba(11,33,56,.75));z-index:2}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"HomeAndConstructionBusiness","name":"Marble Home Services","slogan":"Paint, Trim, Floors and More","founder":"Chris Marble","telephone":"+1-727-625-0327","url":"https://marblehomeservices.com/","sameAs":["https://www.instagram.com/marblehomeservices/"],"areaServed":["Clearwater, FL","Pinellas County, FL"],"address":{"@type":"PostalAddress","addressLocality":"Clearwater","addressRegion":"FL","addressCountry":"US"}}
@@ -79,6 +93,8 @@ footer .fine{font-size:.9rem;opacity:.75}
 </div>
 
 <p class="eyebrow">Recent Work</p><h2>See it on Instagram</h2>
+<div id="slideshow" class="slideshow" hidden></div>
+<div id="ba-wrap"></div>
 <div class="gallery" id="ig-gallery">
 <a class="tile" href="https://www.instagram.com/marblehomeservices/"><span>@marblehomeservices<br>Latest jobs &rarr;</span></a>
 <a class="tile" href="https://www.instagram.com/marblehomeservices/"><span>Before &amp; afters<br>on Instagram &rarr;</span></a>
@@ -101,5 +117,38 @@ footer .fine{font-size:.9rem;opacity:.75}
 <p class="fine">Marble Home Services &middot; By Chris Marble &middot; Clearwater, FL</p>
 </footer>
 <div class="mobilebar"><a class="t" href="sms:+17276250327">Text for a Quote</a><a class="c" href="tel:+17276250327">Call</a></div>
+<!--PHOTOS:START--><script>window.MHS_PHOTOS=[];window.MHS_BA=[];</script><!--PHOTOS:END-->
+<script>
+(function(){
+ var photos=window.MHS_PHOTOS||[], ba=window.MHS_BA||[];
+ if(photos.length){
+  var box=document.getElementById('slideshow'); box.hidden=false;
+  document.getElementById('ig-gallery').style.display='none';
+  photos.forEach(function(ph,i){var im=document.createElement('img');im.src=ph.src;im.alt=ph.alt;if(!i)im.className='on';box.appendChild(im);});
+  var cap=document.createElement('div');cap.className='cap';box.appendChild(cap);
+  var dots=document.createElement('div');dots.className='dots';box.appendChild(dots);
+  var cur=0,timer;
+  photos.forEach(function(_,i){var d=document.createElement('i');if(!i)d.className='on';d.onclick=function(){show(i);restart();};dots.appendChild(d);});
+  function show(i){cur=i;box.querySelectorAll('img').forEach(function(im,j){im.classList.toggle('on',j===i);});
+    dots.querySelectorAll('i').forEach(function(d,j){d.classList.toggle('on',j===i);});
+    cap.textContent=photos[i].alt;}
+  function restart(){clearInterval(timer);timer=setInterval(function(){show((cur+1)%photos.length);},4000);}
+  show(0);restart();
+ }
+ var wrap=document.getElementById('ba-wrap');
+ ba.forEach(function(pair){
+  var d=document.createElement('div');d.className='ba';
+  d.innerHTML='<img src="'+pair.before+'" alt="Before"><img class="after" src="'+pair.after+'" alt="After">'+
+   '<span class="tag b">BEFORE</span><span class="tag a">AFTER</span><div class="handle"></div><div class="cap">'+pair.label+' — drag to compare</div>';
+  wrap.appendChild(d);
+  var after=d.querySelector('.after'),handle=d.querySelector('.handle');
+  function move(e){var r=d.getBoundingClientRect();var x=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width;
+    x=Math.max(0,Math.min(1,x));after.style.clipPath='inset(0 0 0 '+(x*100)+'%)';handle.style.left=(x*100)+'%';}
+  d.addEventListener('pointerdown',function(e){move(e);var mv=function(ev){move(ev);};
+    var up=function(){removeEventListener('pointermove',mv);removeEventListener('pointerup',up);};
+    addEventListener('pointermove',mv);addEventListener('pointerup',up);});
+ });
+})();
+</script>
 </body>
 </html>
